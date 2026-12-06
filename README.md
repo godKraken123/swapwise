@@ -187,5 +187,3 @@ The UI maps the raw action to human language:
 ## Disclaimer
 
 SwapWise is an experimental hackathon project. It is **not financial advice**, it does not execute trades, and it does not custody funds. News and model output may be incomplete or incorrect. Always do your own research.
-
-Commit history was reconstructed after development, with the approval of the hackathon organizers.
