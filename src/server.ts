@@ -205,7 +205,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Sentinel analyzer UI: http://localhost:${PORT}`);
+  console.log(`SwapWise analyzer UI: http://localhost:${PORT}`);
   console.log(`Mode: ${config.agentMode} (read-only, no trades)`);
 });
 
