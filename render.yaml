@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: swapwise
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node --experimental-strip-types src/server.ts
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: AGENT_MODE
+        value: ANALYZE
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: UNISWAP_API_KEY
+        sync: false
+      - key: ARBITRUM_RPC
+        sync: false
+      - key: WALLET_ADDRESS
+        sync: false

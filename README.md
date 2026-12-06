@@ -120,6 +120,14 @@ npm run web
 
 Open **http://localhost:3000** → click **“Get the ETH verdict”**.
 
+### Deploy online (free, Render)
+
+This repo includes `render.yaml`. On [Render](https://render.com): **New → Blueprint**, connect this repo, then set the secret env vars (`DEEPSEEK_API_KEY`, `UNISWAP_API_KEY`, `ARBITRUM_RPC`, `WALLET_ADDRESS`) when prompted. The service runs on the free plan.
+
+Manual setup: **New → Web Service** → Build `npm install` → Start `node --experimental-strip-types src/server.ts`, with the same env vars and `NODE_VERSION=22.13.0`.
+
+The server binds to `0.0.0.0` and reads `PORT` automatically. A 12-second cooldown (`ANALYSIS_COOLDOWN_MS`) prevents duplicate analyses from burning API credits.
+
 ### Run the console analyzer
 
 ```bash

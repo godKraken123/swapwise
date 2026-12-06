@@ -12,6 +12,10 @@ import { getAiDecision } from "./agent.ts";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const LANDING_DIR = join(__dirname, "..", "landing");
 const PORT = Number(process.env.PORT ?? 3000);
+const HOST = process.env.HOST ?? "0.0.0.0";
+const ANALYSIS_COOLDOWN_MS = Number(process.env.ANALYSIS_COOLDOWN_MS ?? 12_000);
+let analysisInFlight = false;
+let lastAnalysisAt = 0;
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 
 type AnalysisResult = {
@@ -179,9 +183,35 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.method === "POST" && url.pathname === "/api/analyze") {
-    const result = await runAnalysis();
-    res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify(result));
+    if (analysisInFlight) {
+      res.writeHead(429, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({
+        ok: false,
+        error: "An analysis is already running. Please wait a few seconds.",
+        logs: [],
+      }));
+      return;
+    }
+    const waitMs = ANALYSIS_COOLDOWN_MS - (Date.now() - lastAnalysisAt);
+    if (lastAnalysisAt > 0 && waitMs > 0) {
+      res.writeHead(429, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({
+        ok: false,
+        error: `Please wait ${Math.ceil(waitMs / 1000)}s before running another analysis.`,
+        logs: [],
+      }));
+      return;
+    }
+
+    analysisInFlight = true;
+    try {
+      const result = await runAnalysis();
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(result));
+    } finally {
+      analysisInFlight = false;
+      lastAnalysisAt = Date.now();
+    }
     return;
   }
 
@@ -204,8 +234,8 @@ const server = createServer(async (req, res) => {
   res.end("Method not allowed");
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`SwapWise analyzer UI: http://localhost:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`SwapWise analyzer UI listening on ${HOST}:${PORT}`);
   console.log(`Mode: ${config.agentMode} (read-only, no trades)`);
 });
 
