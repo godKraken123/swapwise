@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="SwapWise — AI-powered ETH market intelligence. Is it worth buying ETH right now? Get a clear BUY / WAIT / SELL verdict backed by live prices, 10 latest headlines, and an AI reason. Read-only. No trades." />
+  <title>SwapWise — Is it worth buying ETH?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#080D18; --bg2:#0D1524; --card:#111C2D;
+      --accent:#3987FF; --accent2:#36C8E8;
+      --text:#F5F7FC; --muted:#8D9BB0;
+      --line:rgba(141,155,176,.14); --line2:rgba(141,155,176,.24);
+      --buy:#2FD08A; --sell:#FF6E7F; --hold:#F5B84B;
+      --display:"Space Grotesk", system-ui, sans-serif;
+      --body:"Inter", system-ui, sans-serif;
+      --mono:"JetBrains Mono", ui-monospace, monospace;
+      --ease:cubic-bezier(.22,1,.36,1);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;background:var(--bg);color:var(--text);font-family:var(--body);
+      line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    }
+    body::before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+      background:
+        radial-gradient(900px 520px at 78% -8%, rgba(57,135,255,.20), transparent 62%),
+        radial-gradient(700px 460px at 8% 8%, rgba(54,200,232,.10), transparent 60%),
+        radial-gradient(1000px 700px at 50% 115%, rgba(57,135,255,.10), transparent 65%);
+    }
+    body::after{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+      background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+      background-size:64px 64px;
+      mask-image:radial-gradient(ellipse 75% 55% at 50% 0%,#000 0%,transparent 100%);
+      -webkit-mask-image:radial-gradient(ellipse 75% 55% at 50% 0%,#000 0%,transparent 100%);
+      opacity:.30;
+    }
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+    h1,h2,h3,h4,p,pre{margin:0}
+    ul{margin:0;padding:0;list-style:none}
+    ::selection{background:var(--accent);color:#fff}
+    .wrap{width:min(1180px,calc(100% - 48px));margin:0 auto;position:relative;z-index:1}
+    .mono{font-family:var(--mono)}
+    .grad-text{background:linear-gradient(100deg,var(--accent) 0%,var(--accent2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:10px}
+    .label::before{content:"";width:20px;height:1px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+    /* Header */
+    .site-header{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease;border-bottom:1px solid transparent}
+    .site-header.scrolled{background:rgba(8,13,24,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--line);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+    .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:inline-flex;align-items:center;gap:12px}
+    .brand-name{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.02em}
+    .brand-name .wise{color:var(--muted);font-weight:500}
+    .nav-right{display:flex;align-items:center;gap:14px}
+    .nav-chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#B7C2D6;display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(17,28,45,.5);backdrop-filter:blur(8px)}
+    .dot{width:6px;height:6px;border-radius:50%;background:var(--buy);box-shadow:0 0 0 4px rgba(47,208,138,.12);animation:bpulse 2.8s ease-in-out infinite}
+    @keyframes bpulse{0%,100%{box-shadow:0 0 0 4px rgba(47,208,138,.12)}50%{box-shadow:0 0 0 7px rgba(47,208,138,.03)}}
+
+    /* Hero */
+    .hero{padding:150px 0 64px;position:relative}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+    .eyebrow{margin-bottom:26px}
+    h1{font-family:var(--display);font-size:clamp(46px,6.4vw,82px);line-height:.98;letter-spacing:-.045em;font-weight:700;margin-bottom:24px;text-wrap:balance}
+    h1 .soft{color:#C6D2E6;font-weight:500}
+    .lead{font-size:17.5px;line-height:1.75;color:var(--muted);max-width:560px;margin-bottom:8px}
+    .lead strong{color:var(--text);font-weight:500}
+    .cta-block{margin-top:34px}
+    .cta-btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:13px;
+      padding:18px 30px;border-radius:14px;min-width:260px;
+      font-family:var(--display);font-weight:600;font-size:16px;color:#fff;
+      background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 120%);
+      box-shadow:0 12px 34px rgba(57,135,255,.32),inset 0 1px 0 rgba(255,255,255,.22);
+      transition:transform .2s var(--ease),box-shadow .2s var(--ease),filter .2s ease;
+      position:relative;overflow:hidden;
+    }
+    .cta-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+    .cta-btn:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(57,135,255,.42),inset 0 1px 0 rgba(255,255,255,.25)}
+    .cta-btn:hover::after{transform:translateX(120%)}
+    .cta-btn:active{transform:translateY(0) scale(.985)}
+    .cta-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+    .cta-btn[disabled]{opacity:.7;cursor:not-allowed;transform:none;filter:saturate(.85)}
+    .cta-btn .spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none}
+    .cta-btn.loading .spinner{display:block}
+    .cta-btn.loading .arrow{display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .cta-sub{margin-top:14px;font-size:13px;color:#78879d;line-height:1.7;max-width:470px}
+    .cta-sub .mono{color:#AEBBCF;font-size:12px}
+    .trust{display:flex;gap:12px 22px;flex-wrap:wrap;margin-top:26px}
+    .trust span{font-family:var(--mono);font-size:11px;color:#8494aa;display:inline-flex;align-items:center;gap:8px}
+    .trust span::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+
+    /* Pipeline panel */
+    .pipeline{
+      position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+      background:linear-gradient(180deg,rgba(17,28,45,.86),rgba(13,21,36,.72));
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      box-shadow:0 30px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .pipeline::before{content:"";position:absolute;inset:-1px;border-radius:22px;padding:1px;background:linear-gradient(160deg,rgba(57,135,255,.5),transparent 38%,transparent 65%,rgba(54,200,232,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+    .pipeline-bar{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(8,13,24,.35)}
+    .dots{display:flex;gap:7px}
+    .dots span{width:9px;height:9px;border-radius:50%;background:#26344b;border:1px solid rgba(255,255,255,.05)}
+    .dots span:nth-child(1){background:#3a2a3b}.dots span:nth-child(2){background:#3a3825}.dots span:nth-child(3){background:#213a34}
+    .pipe-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--muted)}
+    .pipe-badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#BFE9F7;background:rgba(54,200,232,.10);border:1px solid rgba(54,200,232,.22);padding:6px 10px;border-radius:6px}
+    .pipeline-body{padding:24px 22px 26px;position:relative}
+    .pipe-step{display:grid;grid-template-columns:38px 1fr;gap:14px;position:relative;padding-bottom:22px}
+    .pipe-step:last-child{padding-bottom:0}
+    .pipe-step:not(:last-child)::before{content:"";position:absolute;left:19px;top:38px;bottom:0;width:1px;background:linear-gradient(180deg,rgba(57,135,255,.45),rgba(54,200,232,.15))}
+    .pipe-icon{width:38px;height:38px; border-radius:11px;border:1px solid var(--line2);display:grid;place-items:center;background:rgba(57,135,255,.08);color:#9CC4FF}
+    .pipe-icon svg{width:18px;height:18px}
+    .pipe-step:nth-child(2) .pipe-icon{background:rgba(54,200,232,.09);color:#9FE6F5}
+    .pipe-step:nth-child(3) .pipe-icon{background:rgba(47,208,138,.08);color:#93E9C2}
+    .pipe-step:nth-child(4) .pipe-icon{background:rgba(245,184,75,.09);color:#F3CE8E}
+    .pipe-k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#77879d;margin-bottom:3px}
+    .pipe-t{font-size:14px;color:#DCE4F2;font-weight:500}
+    .pipe-d{font-size:12.5px;color:#7E8DA3;line-height:1.55;margin-top:2px}
+    .pipeline-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:10.5px;color:#6F8099}
+    .pipeline-foot .ok{color:#8FE6C0;display:inline-flex;align-items:center;gap:7px}
+    .pipeline-foot .ok::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--buy);box-shadow:0 0 10px rgba(47,208,138,.7)}
+
+    /* Result */
+    .result-section{padding:40px 0 64px;scroll-margin-top:90px}
+    .result-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:26px;flex-wrap:wrap}
+    .result-head h2{font-family:var(--display);font-size:clamp(30px,4.2vw,48px);line-height:1;letter-spacing:-.035em;font-weight:700;margin-top:14px}
+    .result-head h2 .soft{color:#C6D2E6;font-weight:500}
+    .status-pill{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;border:1px solid var(--line);border-radius:999px;color:var(--muted);display:inline-flex;align-items:center;gap:9px;background:rgba(17,28,45,.5)}
+    .status-pill .s-dot{width:6px;height:6px;border-radius:50%;background:#5b6a80}
+    .status-pill.running .s-dot{background:var(--hold);box-shadow:0 0 0 4px rgba(245,184,75,.12);animation:bpulse 1.2s ease-in-out infinite}
+    .status-pill.done .s-dot{background:var(--buy);box-shadow:0 0 0 4px rgba(47,208,138,.12)}
+    .status-pill.error .s-dot{background:var(--sell);box-shadow:0 0 0 4px rgba(255,110,127,.12)}
+
+    .grid-main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:20px;align-items:stretch}
+    .card{
+      position:relative;border:1px solid var(--line);border-radius:var(--radius);
+      background:linear-gradient(180deg,rgba(17,28,45,.78),rgba(13,21,36,.7));
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+      min-width:0;overflow:hidden;
+    }
+    .card-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .card-title{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#A9B6CB}
+    .card-meta{font-family:var(--mono);font-size:10px;color:#6F8099;letter-spacing:.03em}
+    .card-body{padding:22px 20px}
+
+    /* Verdict */
+    .verdict-top{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+    .verdict-main{min-width:0}
+    .verdict-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#77879d;margin-bottom:12px}
+    .verdict-action{font-family:var(--display);font-weight:700;font-size:clamp(52px,7.2vw,88px);line-height:.88;letter-spacing:-.05em;transition:color .3s ease}
+    .verdict-action.buy{color:var(--buy);text-shadow:0 0 42px rgba(47,208,138,.28)}
+    .verdict-action.hold{color:var(--hold);text-shadow:0 0 42px rgba(245,184,75,.24)}
+    .verdict-action.sell{color:var(--sell);text-shadow:0 0 42px rgba(255,110,127,.24)}
+    .verdict-sub{margin-top:12px;font-size:14.5px;color:#9FB0C7}
+    .verdict-sub strong{color:var(--text);font-weight:500}
+    .ring{--p:0;--rc:var(--hold);width:118px;height:118px;border-radius:50%;flex-shrink:0;position:relative;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--p)*1%),rgba(141,155,176,.10) 0)}
+    .ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#0C1424;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+    .ring-inner{position:relative;text-align:center}
+    .ring-pct{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1}
+    .ring-k{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#77879d;margin-top:5px}
+    .reason{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+    .reason-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#77879d;margin-bottom:9px}
+    .reason-t{font-size:15.5px;line-height:1.8;color:#D5DEEC;white-space:pre-line}
+    .verdict-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:22px;border-top:1px solid var(--line)}
+    .vm{padding:14px 0}
+    .vm:nth-child(odd){padding-right:16px;border-right:1px solid var(--line)}
+    .vm:nth-child(even){padding-left:16px}
+    .vm-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#6F8099;margin-bottom:5px}
+    .vm-v{font-size:13px;color:#D5DEEC;word-break:break-word}
+    .vm-v.mono{font-size:12px}
+    .flash-note{margin-top:18px;padding:13px 15px;border-radius:10px;font-size:12.5px;line-height:1.65;border:1px solid var(--line);background:rgba(57,135,255,.05);color:#AEBBCF}
+    .flash-note.warn{border-color:rgba(245,184,75,.24);background:rgba(245,184,75,.05);color:#E6D2A9}
+    .flash-note strong{color:#fff;font-weight:500}
+
+    /* Placeholder */
+    .placeholder{padding:32px 20px;color:#7E8DA3;font-size:14px;line-height:1.8}
+    .placeholder .big{font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em;color:#5E6E86;margin-bottom:10px}
+    .placeholder .mono{color:#AEBBCF}
+
+    /* Market */
+    .price-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+    .price-card{padding:16px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(8,13,24,.4)}
+    .pc-k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6F8099;margin-bottom:8px}
+    .pc-v{font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:-.02em}
+    .pc-v .unit{font-family:var(--mono);font-size:10px;color:#77879d;font-weight:400;margin-left:3px}
+    .diff-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(8,13,24,.4);margin-bottom:16px}
+    .diff-k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8494aa}
+    .diff-pill{font-family:var(--mono);font-size:11px;font-weight:500;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:#D5DEEC}
+    .diff-pill.ok{color:#93E9C2;border-color:rgba(47,208,138,.28);background:rgba(47,208,138,.07)}
+    .diff-pill.warn{color:#F3CE8E;border-color:rgba(245,184,75,.28);background:rgba(245,184,75,.07)}
+    .m-rows .m-row{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid rgba(141,155,176,.08);font-size:13.5px}
+    .m-rows .m-row:last-child{border-bottom:0}
+    .m-k{color:#8494aa}
+    .m-v{font-family:var(--mono);font-size:11.5px;color:#E2E8F3;text-align:right;word-break:break-word}
+    .m-v.good{color:#93E9C2}.m-v.warn{color:#F3CE8E}
+
+    /* News */
+    .news-card{margin-top:20px}
+    .news-list{max-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:#26344b transparent}
+    .news-item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:15px 20px;border-bottom:1px solid rgba(141,155,176,.08)}
+    .news-item:last-child{border-bottom:0}
+    .news-n{font-family:var(--mono);font-size:10.5px;color:#5E6E86;padding-top:2px}
+    .news-title{font-size:13.5px;line-height:1.6;color:#D5DEEC;margin-bottom:5px}
+    .news-meta{font-family:var(--mono);font-size:9.5px;color:#6F8099;letter-spacing:.02em;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .news-meta a{color:#8FB4E8;text-decoration:underline;text-underline-offset:3px}
+    .news-meta a:hover{color:var(--accent2)}
+    .news-empty{padding:26px 20px;color:#7E8DA3;font-size:13.5px}
+
+    /* Logs */
+    .logs-card{margin-top:20px}
+    .log-out{margin:0;padding:18px 20px;font-family:var(--mono);font-size:10.5px;line-height:1.95;color:#93A3BA;background:rgba(8,13,24,.55);max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word;scrollbar-width:thin;scrollbar-color:#26344b transparent}
+
+    .disclaimer{margin-top:22px;padding:15px 18px;border:1px solid rgba(245,184,75,.18);border-radius:12px;background:rgba(245,184,75,.04);font-size:12.5px;line-height:1.7;color:#CBBE9F}
+    .disclaimer strong{color:#F3CE8E;font-weight:500}
+
+    /* Footer */
+    .footer{padding:30px 0 44px;border-top:1px solid var(--line)}
+    .footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+    .footer .f-left{max-width:640px}
+    .footer .f-brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .footer .f-brand span{font-family:var(--display);font-weight:600;font-size:14px}
+    .footer p{font-size:12px;line-height:1.8;color:#6F8099}
+    .footer .f-right{font-family:var(--mono);font-size:10.5px;color:#5E6E86;text-align:right}
+
+    @media (max-width:1080px){
+      .hero-grid{grid-template-columns:1fr;gap:40px}
+      .pipeline{max-width:760px}
+      .grid-main{grid-template-columns:1fr}
+    }
+    @media (max-width:700px){
+      .wrap{width:min(1180px,calc(100% - 40px))}
+      .hero{padding-top:118px}
+      h1{font-size:clamp(42px,11.5vw,64px)}
+      .lead{font-size:16px}
+      .cta-btn{width:100%}
+      .nav-chip .nc-long{display:none}
+      .verdict-top{flex-direction:column;align-items:flex-start}
+      .ring{align-self:flex-start}
+      .verdict-meta{grid-template-columns:1fr}
+      .vm:nth-child(odd){padding-right:0;border-right:0}
+      .vm:nth-child(even){padding-left:0}
+      .price-cards{grid-template-columns:1fr}
+      .result-head{align-items:flex-start}
+    }
+    @media (prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="SwapWise home">
+        <span class="mark" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#3987FF"/><stop offset="1" stop-color="#36C8E8"/>
+              </linearGradient>
+            </defs>
+            <rect x="2.2" y="2.2" width="35.6" height="35.6" rx="11" stroke="url(#lg)" stroke-width="1.4"/>
+            <path d="M25.4 14.6C24.2 13.3 22.3 12.5 20.2 12.5c-3.1 0-5.3 1.7-5.3 4.2 0 2.3 1.6 3.5 4.7 4.2l1.6.4c1.8.4 2.5.9 2.5 1.9 0 1.2-1.2 2-3.1 2-1.8 0-3.4-.7-4.6-2" stroke="url(#lg)" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="28.4" cy="11.6" r="2.1" fill="#36C8E8"/>
+            <path d="M28.4 11.6h4.2" stroke="#36C8E8" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
+          </svg>
+        </span>
+        <span class="brand-name">Swap<span class="wise">Wise</span></span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-chip"><span class="dot" aria-hidden="true"></span><span>AI Market Intelligence</span><span class="nc-long" style="color:#5E6E86">/ ETH</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-label="SwapWise ETH verdict">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="label eyebrow">AI-powered ETH market intelligence</p>
+          <h1>Is it worth <span class="grad-text">buying ETH</span><br /><span class="soft">right now?</span></h1>
+          <p class="lead">
+            <strong>Don't guess the market. Understand it.</strong> SwapWise reads the latest news, checks live ETH prices,
+            and gives you a clear <strong>BUY / WAIT / SELL</strong> verdict with the reason behind it.
+          </p>
+          <p class="lead" style="margin-top:10px;color:#7E8DA3">
+            One click. No wallet. No trades. Just an honest, AI-backed answer to one question.
+          </p>
+
+          <div class="cta-block">
+            <button class="cta-btn" id="analyze-btn" type="button">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-text">Get the ETH verdict</span>
+              <svg class="arrow" width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="cta-sub">
+              10 latest headlines · live Uniswap quote · CoinGecko cross-check · AI verdict.
+              <span class="mono">Read-only — no wallet, no transactions.</span>
+            </p>
+          </div>
+
+          <div class="trust" aria-label="Safety guarantees">
+            <span>No wallet connection</span>
+            <span>No transactions</span>
+            <span>Not financial advice</span>
+          </div>
+        </div>
+
+        <div class="pipeline" aria-label="How the analysis runs">
+          <div class="pipeline-bar">
+            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="pipe-title">swapwise / analysis pipeline</div>
+            <div class="pipe-badge">Preview</div>
+          </div>
+          <div class="pipeline-body">
+            <div class="pipe-step">
+              <div class="pipe-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16M4 9.5h10M4 14h13M4 18.5h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div><div class="pipe-k">01 · Context</div><div class="pipe-t">10 latest headlines</div><div class="pipe-d">Fresh crypto news sets the sentiment.</div></div>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 17l5-5 3.5 3.5L20 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8h5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div><div class="pipe-k">02 · Pricing</div><div class="pipe-t">Two independent ETH prices</div><div class="pipe-d">Live Uniswap quote plus a CoinGecko check.</div></div>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.4-3 7.8-7 9-4-1.2-7-4.6-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.4"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div><div class="pipe-k">03 · Cross-check</div><div class="pipe-t">Price sanity + 2% guardrail</div><div class="pipe-d">Confirms the data before trusting it.</div></div>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.5"/></svg>
+              </div>
+              <div><div class="pipe-k">04 · Verdict</div><div class="pipe-t">AI BUY / WAIT / SELL</div><div class="pipe-d">Structured, validated, explained.</div></div>
+            </div>
+          </div>
+          <div class="pipeline-foot">
+            <span>WETH → USDC · Arbitrum One</span>
+            <span class="ok">Read-only</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="result-section" id="result" aria-labelledby="result-heading">
+      <div class="wrap">
+        <div class="result-head">
+          <div>
+            <p class="label">Your answer</p>
+            <h2 id="result-heading">The ETH verdict, <span class="soft">explained.</span></h2>
+          </div>
+          <div class="status-pill" id="status-pill"><span class="s-dot" aria-hidden="true"></span><span id="status-text">Ready</span></div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card" aria-label="ETH buying verdict">
+            <div class="card-head">
+              <span class="card-title">ETH buying verdict</span>
+              <span class="card-meta" id="decision-model">model: —</span>
+            </div>
+            <div id="verdict-panel">
+              <div class="placeholder">
+                <p class="big">No verdict yet.</p>
+                <p>Press <span class="mono" style="color:#AEBBCF">Get the ETH verdict</span> to fetch news and live prices, then receive an AI answer to “is it worth buying ETH?”.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" aria-label="Live market data">
+            <div class="card-head">
+              <span class="card-title">Live ETH market data</span>
+              <span class="card-meta" id="market-meta">ETH / USD · Arbitrum</span>
+            </div>
+            <div class="card-body">
+              <div class="price-cards">
+                <div class="price-card">
+                  <div class="pc-k">Uniswap quote</div>
+                  <div class="pc-v" id="m-uni">—<span class="unit">USDC</span></div>
+                </div>
+                <div class="price-card">
+                  <div class="pc-k">CoinGecko</div>
+                  <div class="pc-v" id="m-cg">—<span class="unit">USD</span></div>
+                </div>
+              </div>
+              <div class="diff-row">
+                <span class="diff-k">Price difference</span>
+                <span class="diff-pill" id="m-diff">—</span>
+              </div>
+              <div class="m-rows">
+                <div class="m-row"><span class="m-k">2% guardrail</span><span class="m-v" id="m-threshold">—</span></div>
+                <div class="m-row"><span class="m-k">Quote size</span><span class="m-v" id="m-quote">—</span></div>
+                <div class="m-row"><span class="m-k">Gas estimate</span><span class="m-v" id="m-gas">—</span></div>
+                <div class="m-row"><span class="m-k">Routing</span><span class="m-v" id="m-route">—</span></div>
+                <div class="m-row"><span class="m-k">Network</span><span class="m-v">Arbitrum One · 42161</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card news-card" aria-label="Latest news">
+          <div class="card-head">
+            <span class="card-title">Market context · latest news</span>
+            <span class="card-meta" id="news-meta">used by the AI</span>
+          </div>
+          <div class="news-list" id="news-list">
+            <div class="news-empty">The 10 latest headlines will appear here after the analysis runs.</div>
+          </div>
+        </div>
+
+        <div class="card logs-card" aria-label="Analysis log">
+          <div class="card-head">
+            <span class="card-title">Analysis log</span>
+            <span class="card-meta">transparent, step by step</span>
+          </div>
+          <pre class="log-out" id="log-output">Ready. Press “Get the ETH verdict” to start.</pre>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Not financial advice.</strong> SwapWise is an experimental AI market-intelligence tool. It can be wrong, and news/model output can be incomplete. It is read-only: no wallet connection, no transactions are built, signed, or sent. Always do your own research.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="f-left">
+        <div class="f-brand">
+          <svg width="20" height="20" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2.2" y="2.2" width="35.6" height="35.6" rx="11" stroke="#3987FF" stroke-width="1.6"/><path d="M25.4 14.6C24.2 13.3 22.3 12.5 20.2 12.5c-3.1 0-5.3 1.7-5.3 4.2 0 2.3 1.6 3.5 4.7 4.2l1.6.4c1.8.4 2.5.9 2.5 1.9 0 1.2-1.2 2-3.1 2-1.8 0-3.4-.7-4.6-2" stroke="#36C8E8" stroke-width="2.2" stroke-linecap="round"/><circle cx="28.4" cy="11.6" r="2.1" fill="#36C8E8"/></svg>
+          <span>SwapWise</span><span style="color:#5E6E86;font-family:var(--mono);font-size:10px">· Think smarter. Swap wiser.</span>
+        </div>
+        <p>AI-powered ETH market intelligence. SwapWise fetches the 10 latest headlines, checks live ETH prices across two sources, and returns a validated BUY / WAIT / SELL verdict with a reason. Read-only, no auto-trading.</p>
+      </div>
+      <div class="f-right">© 2026 SwapWise<br />Not financial advice.</div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var header = document.getElementById('site-header');
+      function onScroll() { header.classList.toggle('scrolled', window.scrollY > 8); }
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      var btn = document.getElementById('analyze-btn');
+      var statusPill = document.getElementById('status-pill');
+      var statusText = document.getElementById('status-text');
+      var logEl = document.getElementById('log-output');
+      var verdictPanel = document.getElementById('verdict-panel');
+      var decisionModel = document.getElementById('decision-model');
+      var newsList = document.getElementById('news-list');
+      var newsMeta = document.getElementById('news-meta');
+
+      var VERDICT = {
+        BUY:  { label: 'BUY ETH',  sub: 'Worth buying right now', cls: 'buy',  ring: '#2FD08A' },
+        HOLD: { label: 'WAIT',     sub: 'Not worth buying yet',   cls: 'hold', ring: '#F5B84B' },
+        SELL: { label: 'SELL ETH', sub: 'Not worth buying now',   cls: 'sell', ring: '#FF6E7F' }
+      };
+
+      function setStatus(state, text) {
+        statusPill.className = 'status-pill ' + (state || '');
+        statusText.textContent = text;
+      }
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function num(n, digits) {
+        if (typeof n !== 'number' || !isFinite(n)) return '—';
+        return n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      }
+      function shortAddr(a) {
+        if (!a || a.length < 10) return a || '—';
+        return a.slice(0, 6) + '...' + a.slice(-4);
+      }
+
+      function setMarket(data) {
+        var q = data.quote, s = data.secondPrice, c = data.comparison;
+        document.getElementById('m-uni').innerHTML = (q ? num(q.priceUsdcPerWeth, 2) : '—') + '<span class="unit">USDC</span>';
+        document.getElementById('m-cg').innerHTML = (s ? num(s.priceUsd, 2) : '—') + '<span class="unit">USD</span>';
+        var diff = document.getElementById('m-diff');
+        if (c) {
+          diff.textContent = num(c.diffPct, 3) + '% ' + (c.withinThreshold ? '· in range' : '· off');
+          diff.className = 'diff-pill ' + (c.withinThreshold ? 'ok' : 'warn');
+        } else {
+          diff.textContent = '—';
+          diff.className = 'diff-pill';
+        }
+        var th = document.getElementById('m-threshold');
+        th.textContent = c ? (c.withinThreshold ? 'PASS (≤ 2%)' : 'CAUTION (> 2%)') : '—';
+        th.className = 'm-v ' + (c ? (c.withinThreshold ? 'good' : 'warn') : '');
+        document.getElementById('m-quote').textContent = q ? (q.amountIn + ' WETH → ' + num(q.amountOut, 2) + ' USDC') : '—';
+        var gas = '—';
+        if (q) { gas = (q.gasFeeUsd != null ? '$' + num(q.gasFeeUsd, 4) + ' USD' : 'n/a') + (q.gasUseEstimate ? ' · ' + q.gasUseEstimate : ''); }
+        document.getElementById('m-gas').textContent = gas;
+        document.getElementById('m-route').textContent = q ? (q.routing || '—') : '—';
+        document.getElementById('market-meta').textContent = 'ETH / USD · ' + (data.meta.chainName || 'Arbitrum');
+      }
+
+      function renderVerdict(data) {
+        var d = data.decision;
+        if (!d) {
+          verdictPanel.innerHTML = '<div class="placeholder"><p class="big">No verdict.</p><p>The analysis did not return an AI decision.</p></div>';
+          decisionModel.textContent = 'model: —';
+          return;
+        }
+        decisionModel.textContent = 'model: ' + (d.model || '—');
+        var v = VERDICT[d.action] || VERDICT.HOLD;
+        var pct = Math.max(0, Math.min(100, Math.round((Number(d.confidence) || 0) * 100)));
+        var note = d.invalidReason
+          ? '<div class="flash-note warn"><strong>Validation fallback:</strong> ' + esc(d.invalidReason) + ' The safe default is WAIT.</div>'
+          : '<div class="flash-note"><strong>Validated.</strong> ' + esc(d.note || 'Structured AI output passed validation.') + '</div>';
+
+        verdictPanel.innerHTML =
+          '<div class="card-body">' +
+            '<div class="verdict-top">' +
+              '<div class="verdict-main">' +
+                '<div class="verdict-kicker">Is it worth buying ETH?</div>' +
+                '<div class="verdict-action ' + v.cls + '">' + esc(v.label) + '</div>' +
+                '<div class="verdict-sub"><strong>' + esc(v.sub) + '</strong> · WETH / USDC · Arbitrum</div>' +
+              '</div>' +
+              '<div class="ring" style="--p:' + pct + ';--rc:' + v.ring + '" role="img" aria-label="Confidence ' + pct + ' percent">' +
+                '<div class="ring-inner"><div class="ring-pct">' + pct + '%</div><div class="ring-k">Confidence</div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="reason">' +
+              '<div class="reason-k">Why</div>' +
+              '<div class="reason-t">' + esc(d.reason || '—') + '</div>' +
+            '</div>' +
+            '<div class="verdict-meta">' +
+              '<div class="vm"><div class="vm-k">Asset</div><div class="vm-v">ETH (WETH on Arbitrum)</div></div>' +
+              '<div class="vm"><div class="vm-k">Suggested size hint</div><div class="vm-v">$' + esc(String(d.amountUsdHint)) + '</div></div>' +
+              '<div class="vm"><div class="vm-k">Mode</div><div class="vm-v">' + esc(data.meta.mode) + ' · read-only</div></div>' +
+              '<div class="vm"><div class="vm-k">Token</div><div class="vm-v mono">' + esc(shortAddr(d.tokenAddress)) + '</div></div>' +
+            '</div>' +
+            note +
+          '</div>';
+      }
+
+      function renderNews(items) {
+        if (!items || !items.length) {
+          newsList.innerHTML = '<div class="news-empty">No news items were returned (the feed may be unavailable). The analysis can still run.</div>';
+          newsMeta.textContent = '0 items';
+          return;
+        }
+        newsMeta.textContent = items.length + ' items';
+        newsList.innerHTML = items.map(function (n, i) {
+          var date = n.publishedAt ? new Date(n.publishedAt) : null;
+          var dateStr = (date && !isNaN(date.getTime())) ? date.toLocaleString() : '';
+          var safeUrl = (n.url && /^https?:\/\//i.test(n.url)) ? n.url : '';
+          var link = safeUrl ? '<a href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer">source</a>' : '';
+          return '<div class="news-item">' +
+            '<div class="news-n">' + String(i + 1).padStart(2, '0') + '</div>' +
+            '<div>' +
+              '<div class="news-title">' + esc(n.title || '(untitled)') + '</div>' +
+              '<div class="news-meta"><span>' + esc(n.source || 'News') + '</span>' + (dateStr ? '<span>' + esc(dateStr) + '</span>' : '') + link + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderLogs(lines) {
+        logEl.textContent = (lines && lines.length) ? lines.join('\n') : 'No logs.';
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      async function runAnalysis() {
+        btn.disabled = true;
+        btn.classList.add('loading');
+        btn.querySelector('.btn-text').textContent = 'Analyzing ETH...';
+        setStatus('running', 'Running analysis...');
+        renderLogs(['Starting analysis...', 'Question: is it worth buying ETH?', 'Pair: WETH -> USDC (native) · Arbitrum One', 'Mode: ANALYZE (read-only, no trades)']);
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        try {
+          var res = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+          var data = await res.json();
+          renderLogs(data.logs || []);
+          setMarket(data);
+          renderVerdict(data);
+          renderNews(data.news || []);
+          if (data.ok) {
+            var act = data.decision ? VERDICT[data.decision.action] : null;
+            setStatus('done', 'Done — ' + (act ? act.label : 'no verdict'));
+          } else {
+            setStatus('error', 'Finished with an error');
+            if (!data.decision) {
+              verdictPanel.innerHTML = '<div class="placeholder"><p class="big" style="color:#E6A3AB">Analysis error.</p><p>' + esc(data.error || 'Unknown error') + '</p><p style="margin-top:10px;color:#6F8099">See the log below. Common causes: missing .env keys, invalid wallet address, or network/API issues.</p></div>';
+            }
+          }
+        } catch (err) {
+          var msg = (err && err.message) ? err.message : String(err);
+          renderLogs(['Request failed: ' + msg, '', 'Is the local server running?', 'Start it with: npm run web']);
+          setStatus('error', 'Request failed');
+          verdictPanel.innerHTML = '<div class="placeholder"><p class="big" style="color:#E6A3AB">Could not reach the analysis server.</p><p>' + esc(msg) + '</p><p style="margin-top:10px;color:#6F8099">Run <span class="mono" style="color:#AEBBCF">npm run web</span> and open <span class="mono" style="color:#AEBBCF">http://localhost:3000</span>.</p></div>';
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove('loading');
+          btn.querySelector('.btn-text').textContent = 'Get the ETH verdict';
+        }
+      }
+
+      btn.addEventListener('click', runAnalysis);
+    })();
+  </script>
+</body>
+</html>
