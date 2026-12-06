@@ -1,4 +1,4 @@
-﻿import { formatUnits, parseUnits } from "viem";
+import { formatUnits, parseUnits } from "viem";
 import { CHAIN_ID, TOKENS, sameAddress } from "./allowlist.ts";
 import type { AppConfig } from "./config.ts";
 

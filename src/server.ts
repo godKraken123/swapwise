@@ -1,4 +1,4 @@
-﻿import "node:http";
+import "node:http";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";

@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { TOKENS, isAllowedToken } from "./allowlist.ts";
 import type { AppConfig } from "./config.ts";
 import type { NewsItem } from "./news.ts";

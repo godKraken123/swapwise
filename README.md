@@ -1,4 +1,4 @@
-﻿# SwapWise
+# SwapWise
 
 **Think smarter. Swap wiser.**
 

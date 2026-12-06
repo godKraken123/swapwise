@@ -1,4 +1,4 @@
-﻿export const LIMITS = {
+export const LIMITS = {
   CHAIN_ID: 42161,
   MAX_USD_PER_SWAP: 0.30,
   MAX_TRADES_PER_DAY: 3,

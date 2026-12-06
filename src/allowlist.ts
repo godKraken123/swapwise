@@ -1,4 +1,4 @@
-﻿export const CHAIN_ID = 42161;
+export const CHAIN_ID = 42161;
 
 export type Token = {
   symbol: string;

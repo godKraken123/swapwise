@@ -1,4 +1,4 @@
-﻿export type NewsItem = {
+export type NewsItem = {
   title: string;
   url: string;
   publishedAt: string;

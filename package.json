@@ -1,11 +1,11 @@
-﻿{
+{
   "name": "agentuniswap",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx src/index.ts",
-    "web": "node --experimental-strip-types src/server.ts",
+    "web": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

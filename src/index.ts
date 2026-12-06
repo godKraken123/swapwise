@@ -1,4 +1,4 @@
-﻿import { config } from "./config.ts";
+import { config } from "./config.ts";
 import { CHAIN_ID, TOKENS } from "./allowlist.ts";
 import { fetchNews } from "./news.ts";
 import { fetchSecondPriceWethUsd, fetchUniswapQuote } from "./market.ts";

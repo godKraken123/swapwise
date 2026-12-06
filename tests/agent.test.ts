@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { parseAndValidateDecision } from "../src/agent.ts";
 import { TOKENS } from "../src/allowlist.ts";
 

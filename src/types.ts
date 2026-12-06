@@ -1,4 +1,4 @@
-﻿export type SafetyContext = {
+export type SafetyContext = {
   nowMs: number;
   chainId: number;
   modeKillSwitch: boolean; // env/file kill switch
