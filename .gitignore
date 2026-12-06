@@ -1,5 +1,14 @@
-.env
+﻿.env
+.env.*
+!.env.example
 node_modules/
 dist/
 state.json
 *.log
+_tmp.json
+skills-lock.json
+.agents/
+example.md
+DS_Store
+Thumbs.db
+
